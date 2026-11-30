@@ -34,8 +34,13 @@ jobs:
           SIGNING_STORE_BASE64: ${{ secrets.SIGNING_STORE_BASE64 }}
         run: |
           if [ -n "$SIGNING_STORE_BASE64" ]; then
-            echo "$SIGNING_STORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            printf '%s' "$SIGNING_STORE_BASE64" | tr -d ' \t\r\n' | base64 -d > "$RUNNER_TEMP/release.jks"
+            test -s "$RUNNER_TEMP/release.jks"
             echo "SIGNING_STORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "EXPECT_CUSTOM_CERT=true" >> "$GITHUB_ENV"
+            echo "Decoded custom release keystore ($(wc -c < "$RUNNER_TEMP/release.jks") bytes)"
+          else
+            echo "EXPECT_CUSTOM_CERT=false" >> "$GITHUB_ENV"
           fi
 
       - name: Test, Lint & Assemble Release APK
@@ -44,6 +49,15 @@ jobs:
           SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: ./gradlew testDebugUnitTest lintDebug assembleRelease
+
+      - name: Verify APK signature
+        run: |
+          APKSIGNER="$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          CERT_INFO="$("$APKSIGNER" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk)"
+          echo "$CERT_INFO"
+          if [ "$EXPECT_CUSTOM_CERT" = "true" ]; then
+            echo "$CERT_INFO" | grep -v "CN=Android Debug" | grep -q "Signer #1 certificate DN:"
+          fi
 
       - name: Prepare APK asset and release notes
         run: |
