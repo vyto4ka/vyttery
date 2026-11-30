@@ -56,7 +56,11 @@ jobs:
           CERT_INFO="$("$APKSIGNER" verify --verbose --print-certs app/build/outputs/apk/release/app-release.apk)"
           echo "$CERT_INFO"
           if [ "$EXPECT_CUSTOM_CERT" = "true" ]; then
-            echo "$CERT_INFO" | grep -v "CN=Android Debug" | grep -q "Signer #1 certificate DN:"
+            echo "$CERT_INFO" | grep -q "certificate DN:"
+            if echo "$CERT_INFO" | grep -q "CN=Android Debug"; then
+              echo "Error: APK was signed with debug certificate instead of custom release key" >&2
+              exit 1
+            fi
           fi
 
       - name: Prepare APK asset and release notes
