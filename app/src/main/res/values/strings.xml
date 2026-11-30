@@ -106,6 +106,7 @@
     <string name="precision_shizuku_not_running">Shizuku is not running</string>
     <string name="precision_shizuku_connected">Shizuku connected</string>
     <string name="precision_adb_label">One-time ADB command</string>
+    <string name="precision_adb_connected">ADB (BATTERY_STATS) active</string>
     <string name="action_copy_command">Copy command</string>
     <string name="copied_toast">ADB command copied</string>
 

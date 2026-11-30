@@ -408,11 +408,33 @@ fun PrecisionAccessContent(
 
         // One-time ADB Command Box
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = stringResource(R.string.precision_adb_label),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = stringResource(R.string.precision_adb_label),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (status.adbBatteryStatsGranted) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = VytteryIcons.Check,
+                            contentDescription = null,
+                            tint = ext.chargingAccent,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.precision_adb_connected),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = ext.chargingAccent
+                        )
+                    }
+                }
+            }
 
             Box(
                 modifier = Modifier

@@ -2,18 +2,25 @@ package uwu.vyto4ka.vyttery.data.collector
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.IBinder
+import android.os.ParcelFileDescriptor
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import rikka.shizuku.Shizuku
+import rikka.shizuku.ShizukuBinderWrapper
+import rikka.shizuku.SystemServiceHelper
 import java.io.BufferedReader
 import java.io.InputStreamReader
 
 /**
- * Reads privileged `dumpsys batterystats --checkin` safely via:
- * 1) Shizuku (UID 2000 shell Binder process),
- * 2) Direct dumpsys if `BATTERY_STATS` + `DUMP` permissions are granted and allowed by SELinux,
+ * Reads privileged `batterystats --checkin` safely via:
+ * 1) Shizuku (`ShizukuBinderWrapper` / UID 2000 shell Binder process),
+ * 2) Direct `IBinder.dump("--checkin")` to `system_server` over `ParcelFileDescriptor.createPipe()`
+ *    when `BATTERY_STATS` + `DUMP` permissions are granted via ADB (avoids SELinux block on `/system/bin/dumpsys`),
  * 3) Optional Root (`su -c`) fallback if device is rooted.
  *
  * Uses fixed command arguments only (zero user-input interpolation).
@@ -58,6 +65,8 @@ class EnhancedStatsProvider(private val context: Context) {
         }
 
         val batteryPerm = context.checkSelfPermission(PERMISSION_BATTERY_STATS) ==
+            PackageManager.PERMISSION_GRANTED &&
+            context.checkSelfPermission(PERMISSION_DUMP) ==
             PackageManager.PERMISSION_GRANTED
 
         val source = when {
@@ -89,19 +98,30 @@ class EnhancedStatsProvider(private val context: Context) {
         withContext(Dispatchers.IO) {
             val status = getAccessStatus()
 
-            // 1. Try Shizuku shell process
+            // 1. Try Shizuku Binder wrapper first, then Shizuku shell process fallback
             if (status.shizukuGranted) {
-                val parsed = runShizukuCheckin()
-                if (parsed != null && parsed.isMeaningful) {
-                    return@withContext parsed to AccessSource.SHIZUKU
+                val rawBinder = getBatterystatsBinder()
+                val viaWrapper = rawBinder?.let { dumpBinderCheckin(ShizukuBinderWrapper(it)) }
+                if (viaWrapper != null && viaWrapper.isMeaningful) {
+                    return@withContext viaWrapper to AccessSource.SHIZUKU
+                }
+                val viaShell = runShizukuCheckin()
+                if (viaShell != null && viaShell.isMeaningful) {
+                    return@withContext viaShell to AccessSource.SHIZUKU
                 }
             }
 
-            // 2. Try direct dumpsys when ADB permissions are granted
+            // 2. Direct IBinder.dump("--checkin") to system_server when ADB permissions are granted
+            //    (bypasses Android 12–17 SELinux execution restriction on /system/bin/dumpsys)
             if (status.adbBatteryStatsGranted) {
-                val parsed = runProcessSafely(arrayOf("dumpsys", "batterystats", "--checkin"))
-                if (parsed != null && parsed.isMeaningful) {
-                    return@withContext parsed to AccessSource.ADB_PERMISSION
+                val rawBinder = getBatterystatsBinder()
+                val viaBinder = rawBinder?.let { dumpBinderCheckin(it) }
+                if (viaBinder != null && viaBinder.isMeaningful) {
+                    return@withContext viaBinder to AccessSource.ADB_PERMISSION
+                }
+                val viaProcess = runProcessSafely(arrayOf("dumpsys", "batterystats", "--checkin"))
+                if (viaProcess != null && viaProcess.isMeaningful) {
+                    return@withContext viaProcess to AccessSource.ADB_PERMISSION
                 }
             }
 
@@ -116,10 +136,71 @@ class EnhancedStatsProvider(private val context: Context) {
             null to AccessSource.NONE
         }
 
+    internal suspend fun dumpBinderCheckin(
+        targetBinder: IBinder
+    ): BatterystatsCheckinParser.ParsedCheckinStats? {
+        return withTimeoutOrNull(6_000L) {
+            var readPfd: ParcelFileDescriptor? = null
+            var writePfd: ParcelFileDescriptor? = null
+            try {
+                val pipe = ParcelFileDescriptor.createPipe()
+                readPfd = pipe[0]
+                writePfd = pipe[1]
+
+                val writerFd = writePfd
+                val writerScope = CoroutineScope(Dispatchers.IO)
+                val writerJob = writerScope.launch {
+                    val data = android.os.Parcel.obtain()
+                    val reply = android.os.Parcel.obtain()
+                    try {
+                        data.writeFileDescriptor(writerFd.fileDescriptor)
+                        data.writeStringArray(arrayOf("--checkin"))
+                        targetBinder.transact(IBinder.DUMP_TRANSACTION, data, reply, 0)
+                        reply.readException()
+                    } catch (_: Throwable) {
+                        // Ignore SecurityException or broken pipe if reader finishes/aborts
+                    } finally {
+                        runCatching { data.recycle() }
+                        runCatching { reply.recycle() }
+                        runCatching { writerFd.close() }
+                    }
+                }
+
+                try {
+                    ParcelFileDescriptor.AutoCloseInputStream(readPfd).use { stream ->
+                        BufferedReader(InputStreamReader(stream)).use { reader ->
+                            BatterystatsCheckinParser.parse(reader)
+                        }
+                    }
+                } finally {
+                    runCatching { readPfd.close() }
+                    runCatching { writerJob.cancel() }
+                }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Throwable) {
+                null
+            } finally {
+                runCatching { writePfd?.close() }
+                runCatching { readPfd?.close() }
+            }
+        }
+    }
+
+    private fun getBatterystatsBinder(): IBinder? {
+        runCatching { SystemServiceHelper.getSystemService("batterystats") }
+            .getOrNull()
+            ?.let { return it }
+        return runCatching {
+            val sm = Class.forName("android.os.ServiceManager")
+            val getService = sm.getMethod("getService", String::class.java)
+            getService.invoke(null, "batterystats") as? IBinder
+        }.getOrNull()
+    }
+
     private suspend fun runShizukuCheckin(): BatterystatsCheckinParser.ParsedCheckinStats? {
         return withTimeoutOrNull(6_000L) {
             try {
-                // Shizuku.newProcess is package-private in newer API jars; invoke safely via declared method
                 val method = Shizuku::class.java.getDeclaredMethod(
                     "newProcess",
                     Array<String>::class.java,

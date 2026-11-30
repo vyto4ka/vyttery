@@ -129,7 +129,11 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     composable("settings") {
-                        val precisionStatus = remember(dashboardState.statsAccuracy, showPrecisionSheet) {
+                        val precisionStatus = remember(
+                            dashboardState.statsAccuracy,
+                            dashboardState.nowEpochMs,
+                            showPrecisionSheet
+                        ) {
                             viewModel.getPrecisionAccessStatus()
                         }
                         SettingsScreen(
@@ -146,7 +150,9 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 if (showPrecisionSheet) {
-                    val precisionStatus = viewModel.getPrecisionAccessStatus()
+                    val precisionStatus = remember(dashboardState.statsAccuracy, dashboardState.nowEpochMs) {
+                        viewModel.getPrecisionAccessStatus()
+                    }
                     PrecisionAccessBottomSheet(
                         status = precisionStatus,
                         onDismiss = { showPrecisionSheet = false },

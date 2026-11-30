@@ -106,6 +106,7 @@
     <string name="precision_shizuku_not_running">Сервис Shizuku не запущен</string>
     <string name="precision_shizuku_connected">Shizuku подключён</string>
     <string name="precision_adb_label">Разовая команда для ADB</string>
+    <string name="precision_adb_connected">ADB (BATTERY_STATS) подключён</string>
     <string name="action_copy_command">Скопировать команду</string>
     <string name="copied_toast">Команда ADB скопирована</string>
 

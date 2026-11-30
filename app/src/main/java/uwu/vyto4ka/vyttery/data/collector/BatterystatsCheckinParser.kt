@@ -58,34 +58,36 @@ object BatterystatsCheckinParser {
                             val mah = parts[5].toFloatOrNull()?.coerceAtLeast(0f) ?: 0f
                             if (mah <= 0f) continue
 
-                            when (itemType) {
-                                "uid" -> {
-                                    uidPower[uidField] = (uidPower[uidField] ?: 0f) + mah
-                                }
-                                "scrn", "amb" -> {
-                                    addSys(sysPower, SystemCategoryType.SCREEN, mah)
-                                }
-                                "cell", "phone" -> {
-                                    addSys(sysPower, SystemCategoryType.MOBILE_NETWORK, mah)
-                                }
-                                "wifi" -> {
-                                    addSys(sysPower, SystemCategoryType.WIFI, mah)
-                                }
-                                "blue", "bt" -> {
-                                    addSys(sysPower, SystemCategoryType.BLUETOOTH, mah)
-                                }
-                                "idle" -> {
-                                    addSys(sysPower, SystemCategoryType.IDLE_DEEP_SLEEP, mah)
-                                }
-                                "cpu", "sys", "os", "wakelock", "sensor", "gnss", "gps", "camera", "audio", "video" -> {
-                                    addSys(sysPower, SystemCategoryType.CPU_OS, mah)
+                            if (itemType == "uid") {
+                                uidPower[uidField] = (uidPower[uidField] ?: 0f) + mah
+                            } else if (uidField == 0) {
+                                when (itemType) {
+                                    "scrn", "amb", "ambient" -> {
+                                        addSys(sysPower, SystemCategoryType.SCREEN, mah)
+                                    }
+                                    "cell", "phone", "mobile" -> {
+                                        addSys(sysPower, SystemCategoryType.MOBILE_NETWORK, mah)
+                                    }
+                                    "wifi" -> {
+                                        addSys(sysPower, SystemCategoryType.WIFI, mah)
+                                    }
+                                    "blue", "bt" -> {
+                                        addSys(sysPower, SystemCategoryType.BLUETOOTH, mah)
+                                    }
+                                    "idle" -> {
+                                        addSys(sysPower, SystemCategoryType.IDLE_DEEP_SLEEP, mah)
+                                    }
+                                    "cpu", "sys", "os", "wakelock", "sensor", "sensors",
+                                    "gnss", "gps", "camera", "audio", "video", "flashlight", "memory" -> {
+                                        addSys(sysPower, SystemCategoryType.CPU_OS, mah)
+                                    }
                                 }
                             }
                         }
                     }
 
-                    // 3) Misc summary: 9,0,l,misc,<screenOnTimeMs>,...
-                    "misc" -> {
+                    // 3) Misc summary: 9,0,l,m,<screenOnTimeMs>,... (or legacy 'misc')
+                    "m", "misc" -> {
                         if (uidField == 0 && parts.size >= 5) {
                             val parsedScreenMs = parts[4].toLongOrNull()
                             if (parsedScreenMs != null && parsedScreenMs >= 0L) {
@@ -108,14 +110,17 @@ object BatterystatsCheckinParser {
             }
         }
 
-        // Fold system UIDs (0 = root/kernel, 1000 = system_server, 1001 = radio) into system categories if present
-        val radioMah = uidPower.remove(1001) ?: 0f
-        if (radioMah > 0f) {
-            addSys(sysPower, SystemCategoryType.MOBILE_NETWORK, radioMah)
-        }
-        val rootKernelMah = (uidPower.remove(0) ?: 0f) + (uidPower.remove(1000) ?: 0f)
-        if (rootKernelMah > 0f) {
-            addSys(sysPower, SystemCategoryType.CPU_OS, rootKernelMah)
+        // Fold system daemon UIDs (< 10000: root, system_server, radio, wifi, bluetooth, audio, network_stack)
+        val systemUids = uidPower.keys.filter { it in 0 until 10_000 }
+        for (sysUid in systemUids) {
+            val mah = uidPower.remove(sysUid) ?: continue
+            if (mah <= 0f) continue
+            when (sysUid) {
+                1001 -> addSys(sysPower, SystemCategoryType.MOBILE_NETWORK, mah)
+                1010, 1073 -> addSys(sysPower, SystemCategoryType.WIFI, mah)
+                1002 -> addSys(sysPower, SystemCategoryType.BLUETOOTH, mah)
+                else -> addSys(sysPower, SystemCategoryType.CPU_OS, mah)
+            }
         }
 
         return ParsedCheckinStats(

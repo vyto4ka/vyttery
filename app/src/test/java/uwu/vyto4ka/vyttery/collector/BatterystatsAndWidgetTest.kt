@@ -1,6 +1,9 @@
 package uwu.vyto4ka.vyttery.collector
 
 import android.util.SizeF
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -12,6 +15,9 @@ import uwu.vyto4ka.vyttery.domain.model.SystemCategoryType
 import uwu.vyto4ka.vyttery.widget.WidgetLayoutTier
 import uwu.vyto4ka.vyttery.widget.WidgetSizeClassifier
 import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.io.PipedInputStream
+import java.io.PipedOutputStream
 import java.io.StringReader
 
 @RunWith(RobolectricTestRunner::class)
@@ -54,6 +60,48 @@ class BatterystatsAndWidgetTest {
         assertEquals(612.4f, parsed.systemPowerMah[SystemCategoryType.SCREEN] ?: 0f, 0.1f)
         assertEquals(92.5f, parsed.systemPowerMah[SystemCategoryType.WIFI] ?: 0f, 0.1f)
         assertEquals(48.2f, parsed.systemPowerMah[SystemCategoryType.IDLE_DEEP_SLEEP] ?: 0f, 0.1f)
+    }
+
+    @Test
+    fun `streams ColorOS 17 Android 17 batterystats checkin with short m tag sensors and system uids`() = runBlocking {
+        val colorOs17Payload = """
+            9,0,i,uid,10356,uwu.vyto4ka.vyttery
+            9,0,l,m,19602944,157057,14107433,8200455,27281438,0,19569211
+            9,0,l,pws,7050,2932,2932,2932
+            9,0,l,pwi,scrn,842,1,0,0
+            9,0,l,pwi,cpu,0,0,0,0
+            9,0,l,pwi,blue,138,0,0,0
+            9,0,l,pwi,camera,26.7,0,0,0
+            9,0,l,pwi,audio,328,0,0,0
+            9,0,l,pwi,video,150,0,0,0
+            9,0,l,pwi,sensors,33.8,0,0,0
+            9,1010,l,pwi,uid,74.5
+            9,1041,l,pwi,uid,42.0
+            9,10356,l,pwi,uid,18.4
+        """.trimIndent()
+
+        val pipeIn = PipedInputStream(4096)
+        val pipeOut = PipedOutputStream(pipeIn)
+        val writer = launch(Dispatchers.IO) {
+            pipeOut.writer().use { w ->
+                w.write(colorOs17Payload)
+                w.flush()
+            }
+        }
+
+        val parsed = BufferedReader(InputStreamReader(pipeIn)).use { reader ->
+            BatterystatsCheckinParser.parse(reader)
+        }
+        writer.join()
+
+        assertTrue(parsed.isMeaningful)
+        assertEquals(19_602_944L, parsed.screenOnTimeMs)
+        assertEquals(842.0f, parsed.systemPowerMah[SystemCategoryType.SCREEN] ?: 0f, 0.1f)
+        assertEquals(74.5f, parsed.systemPowerMah[SystemCategoryType.WIFI] ?: 0f, 0.1f)
+        assertEquals(138.0f, parsed.systemPowerMah[SystemCategoryType.BLUETOOTH] ?: 0f, 0.1f)
+        // camera(26.7) + audio(328) + video(150) + sensors(33.8) + uid1041(42.0) = 580.5
+        assertEquals(580.5f, parsed.systemPowerMah[SystemCategoryType.CPU_OS] ?: 0f, 0.1f)
+        assertEquals(18.4f, parsed.uidPowerMah[10356] ?: 0f, 0.1f)
     }
 
     @Test
