@@ -12,7 +12,7 @@
   - `VytteryDatabase` (Room): таблицы `battery_cycles`, `battery_points`, `charge_segments`, `app_usage_slices`, `system_usage_slices`.
   - `SettingsRepository` (DataStore): пользовательские настройки и контрольные точки ядерных часов (`elapsedRealtime`, `uptimeMillis`, `chargeCounter`).
   - `DeviceTelemetryCollector`: чтение `BatteryManager`, расчёт времени глубокого сна ядра, определение активного сетевого транспорта и сбор экранного/фонового времени приложений по 2-часовым слотам из `UsageEvents`.
-  - `BatterystatsCheckinParser` и `EnhancedStatsProvider`: потоковый разбор `batterystats --checkin` через Shizuku (`UID 2000`), прямой Binder-вызов `DUMP_TRANSACTION` при выданных по ADB системных разрешениях (`BATTERY_STATS` + `DUMP`) или Root с автоматическим возвратом на расчётную модель при недоступности.
+  - `BatterystatsCheckinParser` и `EnhancedStatsProvider`: потоковый разбор `batterystats --usage` и `--checkin` через Shizuku (`UID 2000`), прямой Binder-вызов `DUMP_TRANSACTION` (`--usage` без `MATCH_ANY_USER`) при выданных по ADB системных разрешениях (`PACKAGE_USAGE_STATS`, `BATTERY_STATS`, `DUMP`) или Root с автоматическим возвратом на расчётную модель при недоступности.
 - `service/`: фоновая живучесть без лишнего расхода заряда.
   - `BatteryTrackerService`: лёгкий Foreground Service (`specialUse`) с тихим каналом уведомлений (`IMPORTANCE_LOW`). При выключенном экране и отключённом кабеле периодический таймер полностью останавливается, поэтому сервис не создаёт пробуждений процессора во время `Deep Sleep`.
   - `BootCompletedReceiver`: восстановление сервиса и обновление виджетов после перезагрузки или обновления пакета.

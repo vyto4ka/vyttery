@@ -44,10 +44,12 @@ class EnhancedStatsProvider(private val context: Context) {
     companion object {
         const val PERMISSION_BATTERY_STATS = "android.permission.BATTERY_STATS"
         const val PERMISSION_DUMP = "android.permission.DUMP"
+        const val PERMISSION_PACKAGE_USAGE_STATS = "android.permission.PACKAGE_USAGE_STATS"
         const val SHIZUKU_REQUEST_CODE = 4201
 
         fun buildAdbGrantCommand(packageName: String): String =
-            "adb shell appops set $packageName GET_USAGE_STATS allow && " +
+            "adb shell pm grant $packageName android.permission.PACKAGE_USAGE_STATS && " +
+                "adb shell appops set $packageName GET_USAGE_STATS allow && " +
                 "adb shell pm grant $packageName android.permission.BATTERY_STATS && " +
                 "adb shell pm grant $packageName android.permission.DUMP && " +
                 "adb shell dumpsys deviceidle whitelist +$packageName"
@@ -67,6 +69,8 @@ class EnhancedStatsProvider(private val context: Context) {
         val batteryPerm = context.checkSelfPermission(PERMISSION_BATTERY_STATS) ==
             PackageManager.PERMISSION_GRANTED &&
             context.checkSelfPermission(PERMISSION_DUMP) ==
+            PackageManager.PERMISSION_GRANTED &&
+            context.checkSelfPermission(PERMISSION_PACKAGE_USAGE_STATS) ==
             PackageManager.PERMISSION_GRANTED
 
         val source = when {
@@ -98,10 +102,10 @@ class EnhancedStatsProvider(private val context: Context) {
         withContext(Dispatchers.IO) {
             val status = getAccessStatus()
 
-            // 1. Try Shizuku Binder wrapper first, then Shizuku shell process fallback
+            // 1. Try Shizuku Binder wrapper (--usage) first, then Shizuku shell process fallback
             if (status.shizukuGranted) {
                 val rawBinder = getBatterystatsBinder()
-                val viaWrapper = rawBinder?.let { dumpBinderCheckin(ShizukuBinderWrapper(it)) }
+                val viaWrapper = rawBinder?.let { dumpBinderUsageStats(ShizukuBinderWrapper(it)) }
                 if (viaWrapper != null && viaWrapper.isMeaningful) {
                     return@withContext viaWrapper to AccessSource.SHIZUKU
                 }
@@ -111,11 +115,12 @@ class EnhancedStatsProvider(private val context: Context) {
                 }
             }
 
-            // 2. Direct IBinder.dump("--checkin") to system_server when ADB permissions are granted
-            //    (bypasses Android 12–17 SELinux execution restriction on /system/bin/dumpsys)
+            // 2. Direct IBinder DUMP_TRANSACTION ("--usage") to system_server when ADB permissions are granted.
+            //    Unlike "--checkin", "--usage" dumps BatteryUsageStats directly without calling
+            //    PackageManager.getInstalledApplications(MATCH_ANY_USER) (which requires INTERACT_ACROSS_USERS).
             if (status.adbBatteryStatsGranted) {
                 val rawBinder = getBatterystatsBinder()
-                val viaBinder = rawBinder?.let { dumpBinderCheckin(it) }
+                val viaBinder = rawBinder?.let { dumpBinderUsageStats(it) }
                 if (viaBinder != null && viaBinder.isMeaningful) {
                     return@withContext viaBinder to AccessSource.ADB_PERMISSION
                 }
@@ -136,7 +141,7 @@ class EnhancedStatsProvider(private val context: Context) {
             null to AccessSource.NONE
         }
 
-    internal suspend fun dumpBinderCheckin(
+    internal suspend fun dumpBinderUsageStats(
         targetBinder: IBinder
     ): BatterystatsCheckinParser.ParsedCheckinStats? {
         return withTimeoutOrNull(6_000L) {
@@ -154,7 +159,7 @@ class EnhancedStatsProvider(private val context: Context) {
                     val reply = android.os.Parcel.obtain()
                     try {
                         data.writeFileDescriptor(writerFd.fileDescriptor)
-                        data.writeStringArray(arrayOf("--checkin"))
+                        data.writeStringArray(arrayOf("--usage"))
                         targetBinder.transact(IBinder.DUMP_TRANSACTION, data, reply, 0)
                         reply.readException()
                     } catch (_: Throwable) {
@@ -169,7 +174,7 @@ class EnhancedStatsProvider(private val context: Context) {
                 try {
                     ParcelFileDescriptor.AutoCloseInputStream(readPfd).use { stream ->
                         BufferedReader(InputStreamReader(stream)).use { reader ->
-                            BatterystatsCheckinParser.parse(reader)
+                            BatterystatsCheckinParser.parseUsageDump(reader)
                         }
                     }
                 } finally {

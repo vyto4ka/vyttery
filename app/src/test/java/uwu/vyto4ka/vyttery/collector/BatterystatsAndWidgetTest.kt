@@ -105,6 +105,47 @@ class BatterystatsAndWidgetTest {
     }
 
     @Test
+    fun `parses ColorOS 17 batterystats --usage dump without double-counting sub-slices`() {
+        val usageSample = """
+                Estimated power use (mAh):
+                  Capacity: 7050, Computed drain: 2848, actual drain: 2848
+                Global
+                  screen: 842 apps: 842 duration: 5h 26m 42s 944ms
+                  bluetooth: 144 apps: 106
+                  camera: 26.7 apps: 26.7 duration: 2m 41s 162ms
+                  audio: 328 apps: 328 duration: 6h 2m 53s 878ms
+                  video: 150 apps: 150 duration: 2h 30m 4s 126ms
+                  sensors: 33.8 apps: 33.8
+                  gnss: 1163 apps: 1163 duration: 15h 30m 35s 483ms
+                  wifi: 85.5 apps: 83.0
+                  wakelock: 35.3 apps: 35.3 duration: 5h 26m 11s 919ms
+                  phone: 14.1 apps: 0
+                  ambient_display: 0.891 apps: 0
+                  (on battery, screen on)
+                    screen: 836 apps: 836
+                    bluetooth: 65.1 apps: 57.0
+                    gnss: 356 apps: 356
+                UID u0a356: 24.6 ( screen=12.0 cpu=12.6 )
+                UID u0a210: 315.2 ( screen=190.0 wifi=45.2 )
+                UID 1001: 96.0 ( mobile_radio=96.0 )
+                UID 1000: 110.0 ( cpu=110.0 )
+        """.trimIndent()
+
+        val parsed = BatterystatsCheckinParser.parseUsageDump(BufferedReader(StringReader(usageSample)))
+        assertTrue(parsed.isMeaningful)
+        assertEquals(40, parsed.totalDischargedPercent)
+        assertEquals(19_602_944L, parsed.screenOnTimeMs)
+        // Must NOT add the 836 mAh from "(on battery, screen on)" sub-slice: 842 + 0.891 = 842.891
+        assertEquals(842.891f, parsed.systemPowerMah[SystemCategoryType.SCREEN] ?: 0f, 0.05f)
+        assertEquals(85.5f, parsed.systemPowerMah[SystemCategoryType.WIFI] ?: 0f, 0.05f)
+        assertEquals(144.0f, parsed.systemPowerMah[SystemCategoryType.BLUETOOTH] ?: 0f, 0.05f)
+        // phone (14.1) + UID 1001 radio (96.0, since Global had no mobile_radio) = 110.1
+        assertEquals(110.1f, parsed.systemPowerMah[SystemCategoryType.MOBILE_NETWORK] ?: 0f, 0.05f)
+        assertEquals(24.6f, parsed.uidPowerMah[10356] ?: 0f, 0.05f)
+        assertEquals(315.2f, parsed.uidPowerMah[10210] ?: 0f, 0.05f)
+    }
+
+    @Test
     fun `classifies all widget sizes from 1x1 to 4x3 on Pixel and Oppo grids`() {
         assertEquals(WidgetLayoutTier.TILE_1X1, WidgetSizeClassifier.classify(SizeF(76f, 76f)))
         assertEquals(WidgetLayoutTier.NARROW_1X2, WidgetSizeClassifier.classify(SizeF(80f, 176f)))

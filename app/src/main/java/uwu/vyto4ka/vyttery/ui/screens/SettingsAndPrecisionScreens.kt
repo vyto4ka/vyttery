@@ -406,35 +406,39 @@ fun PrecisionAccessContent(
             )
         }
 
+        if (status.adbBatteryStatsGranted) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(ext.chargingContainer)
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = VytteryIcons.Check,
+                    contentDescription = null,
+                    tint = ext.chargingAccent,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = stringResource(R.string.precision_adb_connected),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = ext.chargingAccent
+                )
+            }
+        }
+
         // One-time ADB Command Box
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = stringResource(R.string.precision_adb_label),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                if (status.adbBatteryStatsGranted) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = VytteryIcons.Check,
-                            contentDescription = null,
-                            tint = ext.chargingAccent,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = stringResource(R.string.precision_adb_connected),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = ext.chargingAccent
-                        )
-                    }
-                }
-            }
+            Text(
+                text = stringResource(R.string.precision_adb_label),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
 
             Box(
                 modifier = Modifier
