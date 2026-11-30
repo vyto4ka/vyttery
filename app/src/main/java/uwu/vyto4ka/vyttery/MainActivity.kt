@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -40,17 +39,10 @@ import uwu.vyto4ka.vyttery.ui.screens.PrecisionAccessBottomSheet
 import uwu.vyto4ka.vyttery.ui.screens.SettingsScreen
 import uwu.vyto4ka.vyttery.ui.theme.VytteryTheme
 import uwu.vyto4ka.vyttery.ui.viewmodel.VytteryViewModel
-import java.util.function.Consumer
 
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: VytteryViewModel by viewModels()
-    private val blurEnabledState = mutableStateOf(true)
-
-    private val blurListener = Consumer<Boolean> { enabled ->
-        blurEnabledState.value = enabled
-        window.setBackgroundBlurRadius(if (enabled) 56 else 0)
-    }
 
     private val shizukuPermListener = Shizuku.OnRequestPermissionResultListener { _, grantResult ->
         if (grantResult == PackageManager.PERMISSION_GRANTED) {
@@ -62,22 +54,16 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        setupWindowWallpaperBlur()
         runCatching { Shizuku.addRequestPermissionResultListener(shizukuPermListener) }
         BatteryTrackerService.startOrRefresh(this, forceRefresh = true)
 
         setContent {
-            val isBlurActive by blurEnabledState
-            VytteryTheme(
-                useDynamicColor = true,
-                windowBlurActive = isBlurActive
-            ) {
+            VytteryTheme(useDynamicColor = true) {
                 val navController = rememberNavController()
                 val dashboardState by viewModel.dashboardState.collectAsState()
                 val historyState by viewModel.historyState.collectAsState()
                 var showPrecisionSheet by rememberSaveable { mutableStateOf(false) }
 
-                // Request notification permission once on Android 13+ so silent live status can show if desired
                 val notifPermLauncher = rememberLauncherForActivityResult(
                     ActivityResultContracts.RequestPermission()
                 ) { _ -> }
@@ -179,21 +165,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        runCatching { windowManager.removeCrossWindowBlurEnabledListener(blurListener) }
         runCatching { Shizuku.removeRequestPermissionResultListener(shizukuPermListener) }
         super.onDestroy()
-    }
-
-    private fun setupWindowWallpaperBlur() {
-        window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
-        runCatching {
-            val supported = windowManager.isCrossWindowBlurEnabled
-            blurEnabledState.value = supported
-            window.setBackgroundBlurRadius(if (supported) 56 else 0)
-            windowManager.addCrossWindowBlurEnabledListener(blurListener)
-        }.onFailure {
-            blurEnabledState.value = false
-        }
     }
 
     private fun openUsageAccessSettings() {

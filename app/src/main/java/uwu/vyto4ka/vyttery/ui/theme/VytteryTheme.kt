@@ -32,9 +32,9 @@ data class VytteryExtendedColors(
 
 val LocalVytteryColors = staticCompositionLocalOf {
     VytteryExtendedColors(
-        windowScrim = Color(0xD9111418),
-        cardSurface = Color(0xBF1A1F26),
-        cardElevatedSurface = Color(0xCC222831),
+        windowScrim = Color(0xFF0E1115),
+        cardSurface = Color(0xFF171B21),
+        cardElevatedSurface = Color(0xFF1E232B),
         hairlineBorder = Color(0x338E99A8),
         textMuted = Color(0xAD9AA4B2),
         chargingAccent = Color(0xFF7CE3BC),
@@ -42,7 +42,7 @@ val LocalVytteryColors = staticCompositionLocalOf {
     )
 }
 
-// Calm instrument-grade fallback tonal schemes (used only if dynamic color is disabled in test env)
+// Calm instrument-grade fallback tonal schemes
 val FallbackDarkScheme: ColorScheme = darkColorScheme(
     primary = Color(0xFF9ECAFF),
     onPrimary = Color(0xFF003258),
@@ -52,15 +52,15 @@ val FallbackDarkScheme: ColorScheme = darkColorScheme(
     onSecondary = Color(0xFF253140),
     secondaryContainer = Color(0xFF3B4858),
     onSecondaryContainer = Color(0xFFD6E4F7),
-    background = Color(0xFF101418),
+    background = Color(0xFF0E1115),
     onBackground = Color(0xFFE1E2E8),
-    surface = Color(0xFF101418),
+    surface = Color(0xFF0E1115),
     onSurface = Color(0xFFE1E2E8),
     surfaceVariant = Color(0xFF42474E),
     onSurfaceVariant = Color(0xFFC2C7CF),
-    surfaceContainerLow = Color(0xFF181C20),
-    surfaceContainer = Color(0xFF1C2024),
-    surfaceContainerHigh = Color(0xFF272A2F),
+    surfaceContainerLow = Color(0xFF171B21),
+    surfaceContainer = Color(0xFF1C2026),
+    surfaceContainerHigh = Color(0xFF262A31),
     outline = Color(0xFF8C9199),
     outlineVariant = Color(0xFF42474E)
 )
@@ -72,19 +72,19 @@ val FallbackLightScheme: ColorScheme = lightColorScheme(
     onPrimaryContainer = Color(0xFF001C38),
     secondary = Color(0xFF515F70),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFD5E3F7),
+    secondaryContainer = Color(0xFFDDE6F3),
     onSecondaryContainer = Color(0xFF0E1D2A),
-    background = Color(0xFFF7F9FC),
-    onBackground = Color(0xFF181C20),
-    surface = Color(0xFFF7F9FC),
-    onSurface = Color(0xFF181C20),
-    surfaceVariant = Color(0xFFDEE3EB),
-    onSurfaceVariant = Color(0xFF42474E),
-    surfaceContainerLow = Color(0xFFF1F4F9),
-    surfaceContainer = Color(0xFFEBEEF3),
-    surfaceContainerHigh = Color(0xFFE5E8EE),
+    background = Color(0xFFFFFFFF),
+    onBackground = Color(0xFF161A1E),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF161A1E),
+    surfaceVariant = Color(0xFFE1E6EE),
+    onSurfaceVariant = Color(0xFF444A52),
+    surfaceContainerLow = Color(0xFFF5F7FA),
+    surfaceContainer = Color(0xFFEEF1F6),
+    surfaceContainerHigh = Color(0xFFE6EAF0),
     outline = Color(0xFF72777F),
-    outlineVariant = Color(0xFFC2C7CF)
+    outlineVariant = Color(0xFFC5CBD4)
 )
 
 val VytteryTypography = Typography(
@@ -166,11 +166,10 @@ val VytteryTypography = Typography(
 fun VytteryTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     useDynamicColor: Boolean = true,
-    windowBlurActive: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val context = LocalContext.current
-    val colorScheme = if (useDynamicColor) {
+    val baseScheme = if (useDynamicColor) {
         runCatching {
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }.getOrElse {
@@ -180,21 +179,30 @@ fun VytteryTheme(
         if (darkTheme) FallbackDarkScheme else FallbackLightScheme
     }
 
-    // Fixed translucent Material You tint when cross-window blur is active; higher opacity fallback if disabled
-    val windowAlpha = when {
-        windowBlurActive && darkTheme -> 0.80f
-        windowBlurActive && !darkTheme -> 0.84f
-        else -> 0.96f
+    // Solid dark / pure white app background as requested, while preserving Material You accents & card containers
+    val appBg = if (darkTheme) Color(0xFF0E1115) else Color(0xFFFFFFFF)
+    val colorScheme = baseScheme.copy(
+        background = appBg,
+        surface = appBg
+    )
+
+    val cardFill = if (darkTheme) {
+        colorScheme.surfaceContainerLow.copy(alpha = 1f)
+    } else {
+        Color(0xFFF5F7FA)
     }
-    val cardAlpha = if (windowBlurActive) 0.72f else 0.94f
-    val elevatedAlpha = if (windowBlurActive) 0.84f else 0.98f
+    val cardElevated = if (darkTheme) {
+        colorScheme.surfaceContainer.copy(alpha = 1f)
+    } else {
+        Color(0xFFEEF2F7)
+    }
 
     val extended = VytteryExtendedColors(
-        windowScrim = colorScheme.surface.copy(alpha = windowAlpha),
-        cardSurface = colorScheme.surfaceContainerLow.copy(alpha = cardAlpha),
-        cardElevatedSurface = colorScheme.surfaceContainer.copy(alpha = elevatedAlpha),
-        hairlineBorder = colorScheme.outlineVariant.copy(alpha = if (darkTheme) 0.30f else 0.42f),
-        textMuted = colorScheme.onSurfaceVariant.copy(alpha = 0.70f),
+        windowScrim = appBg,
+        cardSurface = cardFill,
+        cardElevatedSurface = cardElevated,
+        hairlineBorder = colorScheme.outlineVariant.copy(alpha = if (darkTheme) 0.28f else 0.45f),
+        textMuted = colorScheme.onSurfaceVariant.copy(alpha = 0.72f),
         chargingAccent = if (darkTheme) Color(0xFF7CE3BC) else Color(0xFF146C4E),
         chargingContainer = if (darkTheme) Color(0x295BD5A8) else Color(0x1F1B6B4F)
     )

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Monochrome layer for Android 13+ themed icons (stroke/cutout silhouette) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M47,24.5 L61,24.5 C62.9,24.5 64.5,26.1 64.5,28 L64.5,30.5 L43.5,30.5 L43.5,28 C43.5,26.1 45.1,24.5 47,24.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M42,31.5 L66,31.5 C71,31.5 75,35.5 75,40.5 L75,63.5 C75,68.5 71,72.5 66,72.5 L42,72.5 C37,72.5 33,68.5 33,63.5 L33,40.5 C33,35.5 37,31.5 42,31.5 Z"
+        android:strokeWidth="4.2"
+        android:strokeColor="#FFFFFFFF" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M41.5,72.5 L46.5,72.5 L46.5,77.5 L49.5,79 C51.2,79.8 50.8,83 48.5,83 L37.5,83 C35.2,83 34.8,79.8 36.8,78.8 L41.5,76.8 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M61.5,72.5 L66.5,72.5 L66.5,76.8 L71.2,78.8 C73.2,79.8 72.8,83 70.5,83 L59.5,83 C57.2,83 56.8,79.8 58.5,79 L61.5,77.5 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M43.5,48.5 m-3.4,0 a3.4,3.4 0 1,1 6.8,0 a3.4,3.4 0 1,1 -6.8,0" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M64.5,48.5 m-3.4,0 a3.4,3.4 0 1,1 6.8,0 a3.4,3.4 0 1,1 -6.8,0" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M46,55.2 C46,52 49.5,50.2 54,50.2 C58.5,50.2 62,52 62,55.2 C62,58.8 58.4,61.6 54,61.6 C49.6,61.6 46,58.8 46,55.2 Z" />
+
+</vector>

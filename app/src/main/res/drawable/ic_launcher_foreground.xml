@@ -4,23 +4,40 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Battery capsule outline -->
+
+    <!-- Pure flat geometric style matching brand reference (#FCE675, #FC7109, #14523B, #050505) -->
+
+    <!-- Left webbed duck foot (#FC7109) -->
     <path
-        android:fillColor="#00000000"
-        android:pathData="M36,34h36c3.31,0 6,2.69 6,6v34c0,3.31 -2.69,6 -6,6H36c-3.31,0 -6,-2.69 -6,-6V40c0,-3.31 2.69,-6 6,-6z"
-        android:strokeWidth="4.5"
-        android:strokeColor="#FFD9E4F5"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <!-- Battery terminal cap -->
+        android:fillColor="#FFFC7109"
+        android:pathData="M42,69 L46.8,69 L46.8,74.8 L50.2,76.4 C51.8,77.2 51.3,80 49.2,80 L38.4,80 C36.3,80 35.8,77.2 37.6,76.3 L42,74.2 Z" />
+
+    <!-- Right webbed duck foot (#FC7109) -->
     <path
-        android:fillColor="#FFD9E4F5"
-        android:pathData="M46,27h16c1.1,0 2,0.9 2,2v2.5H44V29c0,-1.1 0.9,-2 2,-2z" />
-    <!-- Precision discharge curve inside -->
+        android:fillColor="#FFFC7109"
+        android:pathData="M61.2,69 L66,69 L66,74.2 L70.4,76.3 C72.2,77.2 71.7,80 69.6,80 L58.8,80 C56.7,80 56.2,77.2 57.8,76.4 L61.2,74.8 Z" />
+
+    <!-- Battery positive terminal cap (#14523B) -->
     <path
-        android:fillColor="#00000000"
-        android:pathData="M37,48 C45,49 49,59 56,60 C62,61 66,67 71,69"
-        android:strokeWidth="4.5"
-        android:strokeColor="#FF7CE3BC"
-        android:strokeLineCap="round" />
+        android:fillColor="#FF14523B"
+        android:pathData="M47.5,24.5 L60.5,24.5 C62.4,24.5 64,26.1 64,28 L64,31.5 L44,31.5 L44,28 C44,26.1 45.6,24.5 47.5,24.5 Z" />
+
+    <!-- Flat green battery body (#22A45A) -->
+    <path
+        android:fillColor="#FF22A45A"
+        android:pathData="M43.5,30 L64.5,30 C70,30 74.5,34.5 74.5,40 L74.5,61.5 C74.5,67 70,71.5 64.5,71.5 L43.5,71.5 C38,71.5 33.5,67 33.5,61.5 L33.5,40 C33.5,34.5 38,30 43.5,30 Z" />
+
+    <!-- Crisp black dot eyes (#050505) -->
+    <path
+        android:fillColor="#FF050505"
+        android:pathData="M44,47.2 m-3.6,0 a3.6,3.6 0 1,1 7.2,0 a3.6,3.6 0 1,1 -7.2,0" />
+    <path
+        android:fillColor="#FF050505"
+        android:pathData="M64,47.2 m-3.6,0 a3.6,3.6 0 1,1 7.2,0 a3.6,3.6 0 1,1 -7.2,0" />
+
+    <!-- Pure flat geometric duck bill (#FC7109) -->
+    <path
+        android:fillColor="#FFFC7109"
+        android:pathData="M46.2,54.8 C46.2,51.2 49.6,49.5 54,49.5 C58.4,49.5 61.8,51.2 61.8,54.8 C63.0,55.6 63.0,57.8 61.2,58.8 C59.2,60.0 56.7,60.6 54,60.6 C51.3,60.6 48.8,60.0 46.8,58.8 C45.0,57.8 45.0,55.6 46.2,54.8 Z" />
+
 </vector>

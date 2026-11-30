@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
@@ -182,31 +180,21 @@ class UiVisualUnslopVerificationTest {
     fun renderAllComposeScreensForUnslopAudit() {
         outDir.mkdirs()
 
-        // 1. Discharging Dashboard (Dark Material You over simulated wallpaper)
+        // 1. Discharging Dashboard (Solid Dark background)
         composeRule.setContent {
-            VytteryTheme(darkTheme = true, useDynamicColor = false, windowBlurActive = true) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color(0xFF1F2C3D), Color(0xFF121820))
-                            )
-                        )
-                ) {
-                    DashboardScreen(
-                        state = sampleDashboardState(charging = false, selectedSlot = null),
-                        onSelectSlot = {},
-                        onSetPercentMode = {},
-                        onToggleSystemApps = {},
-                        onResetSession = {},
-                        onOpenHistory = {},
-                        onOpenSettings = {},
-                        onOpenPrecisionSetup = {},
-                        onGrantUsageStats = {},
-                        onGrantBatteryOpt = {}
-                    )
-                }
+            VytteryTheme(darkTheme = true, useDynamicColor = false) {
+                DashboardScreen(
+                    state = sampleDashboardState(charging = false, selectedSlot = null),
+                    onSelectSlot = {},
+                    onSetPercentMode = {},
+                    onToggleSystemApps = {},
+                    onResetSession = {},
+                    onOpenHistory = {},
+                    onOpenSettings = {},
+                    onOpenPrecisionSetup = {},
+                    onGrantUsageStats = {},
+                    onGrantBatteryOpt = {}
+                )
             }
         }
         composeRule.onRoot().captureRoboImage(File(outDir, "01_dashboard_discharging_dark.png"))
@@ -216,29 +204,19 @@ class UiVisualUnslopVerificationTest {
     fun renderChargingAndSlotSelectedLightScreen() {
         outDir.mkdirs()
         composeRule.setContent {
-            VytteryTheme(darkTheme = false, useDynamicColor = false, windowBlurActive = true) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(Color(0xFFDDE7F5), Color(0xFFF3F6FA))
-                            )
-                        )
-                ) {
-                    DashboardScreen(
-                        state = sampleDashboardState(charging = true, selectedSlot = 2),
-                        onSelectSlot = {},
-                        onSetPercentMode = {},
-                        onToggleSystemApps = {},
-                        onResetSession = {},
-                        onOpenHistory = {},
-                        onOpenSettings = {},
-                        onOpenPrecisionSetup = {},
-                        onGrantUsageStats = {},
-                        onGrantBatteryOpt = {}
-                    )
-                }
+            VytteryTheme(darkTheme = false, useDynamicColor = false) {
+                DashboardScreen(
+                    state = sampleDashboardState(charging = true, selectedSlot = 2),
+                    onSelectSlot = {},
+                    onSetPercentMode = {},
+                    onToggleSystemApps = {},
+                    onResetSession = {},
+                    onOpenHistory = {},
+                    onOpenSettings = {},
+                    onOpenPrecisionSetup = {},
+                    onGrantUsageStats = {},
+                    onGrantBatteryOpt = {}
+                )
             }
         }
         composeRule.onRoot().captureRoboImage(File(outDir, "02_dashboard_charging_slot_light.png"))
@@ -256,7 +234,7 @@ class UiVisualUnslopVerificationTest {
             adbCommand = EnhancedStatsProvider.buildAdbGrantCommand("uwu.vyto4ka.vyttery")
         )
         composeRule.setContent {
-            VytteryTheme(darkTheme = true, useDynamicColor = false, windowBlurActive = true) {
+            VytteryTheme(darkTheme = true, useDynamicColor = false) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -304,7 +282,7 @@ class UiVisualUnslopVerificationTest {
             )
         )
         composeRule.setContent {
-            VytteryTheme(darkTheme = true, useDynamicColor = false, windowBlurActive = true) {
+            VytteryTheme(darkTheme = true, useDynamicColor = false) {
                 HistoryScreen(
                     state = history,
                     onBack = {},
@@ -326,7 +304,7 @@ class UiVisualUnslopVerificationTest {
             adbCommand = EnhancedStatsProvider.buildAdbGrantCommand("uwu.vyto4ka.vyttery")
         )
         composeRule.setContent {
-            VytteryTheme(darkTheme = true, useDynamicColor = false, windowBlurActive = true) {
+            VytteryTheme(darkTheme = true, useDynamicColor = false) {
                 SettingsScreen(
                     settings = UserSettings(resetThresholdPercent = 99),
                     precisionStatus = precision,
@@ -340,6 +318,45 @@ class UiVisualUnslopVerificationTest {
             }
         }
         composeRule.onRoot().captureRoboImage(File(outDir, "05_settings_dark.png"))
+    }
+
+    @Test
+    fun renderAdaptiveDuckBatteryLauncherIcon() {
+        outDir.mkdirs()
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val bg = context.getDrawable(uwu.vyto4ka.vyttery.R.drawable.ic_launcher_background)!!
+        val fg = context.getDrawable(uwu.vyto4ka.vyttery.R.drawable.ic_launcher_foreground)!!
+
+        // Adaptive icon: 108dp full layer, visible mask is middle 72dp (inset 18dp = 1/6 on each side)
+        val maskPx = 512
+        val fullLayerPx = (maskPx * 108f / 72f).toInt()
+        val offsetPx = (fullLayerPx - maskPx) / 2
+
+        val bmp = Bitmap.createBitmap(maskPx, maskPx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+
+        val clipPath = android.graphics.Path().apply {
+            addRoundRect(
+                android.graphics.RectF(0f, 0f, maskPx.toFloat(), maskPx.toFloat()),
+                maskPx * 0.28f,
+                maskPx * 0.28f,
+                android.graphics.Path.Direction.CW
+            )
+        }
+        canvas.clipPath(clipPath)
+        canvas.save()
+        canvas.translate(-offsetPx.toFloat(), -offsetPx.toFloat())
+        bg.setBounds(0, 0, fullLayerPx, fullLayerPx)
+        bg.draw(canvas)
+        fg.setBounds(0, 0, fullLayerPx, fullLayerPx)
+        fg.draw(canvas)
+        canvas.restore()
+
+        val iconFile = File(outDir, "00_launcher_icon_duck_battery.png")
+        FileOutputStream(iconFile).use { out ->
+            bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+        assertTrue(iconFile.exists())
     }
 
     @Test

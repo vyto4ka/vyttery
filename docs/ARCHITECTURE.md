@@ -18,7 +18,7 @@
   - `BootCompletedReceiver`: восстановление сервиса и обновление виджетов после перезагрузки или обновления пакета.
 - `widget/` и `ui/`: представление данных.
   - `VytteryAppWidgetProvider`, `WidgetSizeClassifier`, `WidgetChartRenderer`: адаптивные `RemoteViews` по точным размерам `OPTION_APPWIDGET_SIZES` (`SizeF`) от `1×1` до `4×3` с отрисовкой колец и кривых разряда на `Canvas` в динамических цветах обоев.
-  - `ui/` (Jetpack Compose + Material 3 Dynamic Color): экраны главного дашборда, истории циклов, деталей цикла и настроек поверх системного размытия обоев окна (`Window.setBackgroundBlurRadius`).
+  - `ui/` (Jetpack Compose + Material 3 Dynamic Color): экраны главного дашборда, истории циклов, деталей цикла и настроек на сплошном тёмном или белом фоне в зависимости от темы системы (полупрозрачная стеклянная подложка сохранена для виджета рабочего стола).
 
 ## 2. Направление интерфейса (UI Unslop)
 
