@@ -2,6 +2,8 @@
 
 Нативный Android-трекер автономности, экранного времени (чистый SoT) и расхода энергии с адаптивным полупрозрачным виджетом Material You от `1×1` до `4×3`.
 
+**[Скачать последний релиз (APK)](https://github.com/vyto4ka/vyttery/releases/latest)** · **[Все релизы](https://github.com/vyto4ka/vyttery/releases)** · **[Сборки CI (Actions)](https://github.com/vyto4ka/vyttery/actions/workflows/ci.yml)**
+
 Пакет приложения: `uwu.vyto4ka.vyttery`  
 Минимальная версия ОС: Android 12 (`minSdk 31`, `targetSdk 35`)  
 Языки интерфейса: Русский, English
