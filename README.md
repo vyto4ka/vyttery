@@ -23,7 +23,7 @@
 Без дополнительных прав вкладка «Система» строит расчётную оценку по датчикам питания, радиомодулям и ядерному времени глубокого сна. Для чтения точных аппаратных мАч из системного профиля питания подключите Shizuku внутри приложения либо выполните разовую команду по ADB:
 
 ```sh
-adb shell pm grant uwu.vyto4ka.vyttery android.permission.BATTERY_STATS && adb shell pm grant uwu.vyto4ka.vyttery android.permission.DUMP && adb shell pm grant uwu.vyto4ka.vyttery android.permission.PACKAGE_USAGE_STATS
+adb shell appops set uwu.vyto4ka.vyttery GET_USAGE_STATS allow && adb shell pm grant uwu.vyto4ka.vyttery android.permission.BATTERY_STATS && adb shell pm grant uwu.vyto4ka.vyttery android.permission.DUMP && adb shell dumpsys deviceidle whitelist +uwu.vyto4ka.vyttery
 ```
 
 Если сервис Shizuku временно остановлен после перезагрузки телефона, приложение продолжает вести текущую сессию на встроенном расчёте без потери накопленных данных.

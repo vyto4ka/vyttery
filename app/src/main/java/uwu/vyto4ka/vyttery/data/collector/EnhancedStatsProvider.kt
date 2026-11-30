@@ -40,9 +40,10 @@ class EnhancedStatsProvider(private val context: Context) {
         const val SHIZUKU_REQUEST_CODE = 4201
 
         fun buildAdbGrantCommand(packageName: String): String =
-            "adb shell pm grant $packageName android.permission.BATTERY_STATS && " +
+            "adb shell appops set $packageName GET_USAGE_STATS allow && " +
+                "adb shell pm grant $packageName android.permission.BATTERY_STATS && " +
                 "adb shell pm grant $packageName android.permission.DUMP && " +
-                "adb shell pm grant $packageName android.permission.PACKAGE_USAGE_STATS"
+                "adb shell dumpsys deviceidle whitelist +$packageName"
     }
 
     fun getAccessStatus(): AccessStatus {
