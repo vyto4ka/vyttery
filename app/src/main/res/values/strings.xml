@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vyttery</string>
+
+    <!-- Navigation & Headers -->
+    <string name="nav_history">Cycle history</string>
+    <string name="nav_settings">Settings</string>
+    <string name="nav_back">Back</string>
+    <string name="action_reset_session">Reset session</string>
+    <string name="dialog_reset_title">Reset current session?</string>
+    <string name="dialog_reset_body">Current cycle stats will be saved to history and a fresh counter will start from %1$d%%.</string>
+    <string name="action_confirm">Reset</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Status Pills (Signature detail) -->
+    <string name="status_discharging">Discharging</string>
+    <string name="status_paused_charging">Charging · Paused</string>
+    <string name="status_partial_cycle">Partial first cycle</string>
+    <string name="badge_top_up">+%1$d%% top-up</string>
+    <string name="badge_top_up_short">+%1$d%%</string>
+
+    <!-- Hero & Charging -->
+    <string name="hero_screen_time_label">Screen time</string>
+    <string name="hero_since_charge">Total %1$s · from %2$d%%</string>
+    <string name="hero_active_rate">Avg %1$s</string>
+    <string name="hero_deep_sleep">Deep sleep %1$d%%</string>
+    <string name="charging_title">Charging</string>
+    <string name="charging_current_ma">%1$d mA</string>
+    <string name="charging_power_w">%1$.1f W</string>
+    <string name="charging_temp_c">%1$.1f °C</string>
+    <string name="charging_gained">+%1$d%% gained</string>
+    <string name="charging_paused_section_hint">Current discharge session · Paused while plugged in</string>
+
+    <!-- Chart & 2h Slots -->
+    <string name="chart_section_title">Battery level</string>
+    <string name="chart_slot_selected">Window %1$s · %2$s screen</string>
+    <string name="chart_clear_slot">All cycle</string>
+    <string name="chart_top_up_legend">Top-up</string>
+    <string name="chart_hint_tap_slot">Tap a 2-hour column to filter apps and system below</string>
+
+    <!-- Tabs & Modes -->
+    <string name="tab_apps">Apps</string>
+    <string name="tab_system">System</string>
+    <string name="mode_real_percent" formatted="false">Battery %</string>
+    <string name="mode_share_100" formatted="false">100% share</string>
+    <string name="filter_system_apps">System</string>
+
+    <!-- App & System Rows -->
+    <string name="app_row_screen_and_bg">Screen %1$s · Bg %2$s</string>
+    <string name="app_row_screen_only">Screen %1$s</string>
+    <string name="app_row_bg_only">Background %1$s</string>
+    <string name="apps_empty_title">No noticeable app drain yet</string>
+    <string name="apps_empty_body">Usage appears automatically as apps spend screen or background time.</string>
+
+    <string name="sys_cat_screen">Screen</string>
+    <string name="sys_cat_mobile">Mobile network</string>
+    <string name="sys_cat_wifi">Wi-Fi</string>
+    <string name="sys_cat_cpu_os">CPU &amp; Android OS</string>
+    <string name="sys_cat_idle_sleep">Idle &amp; deep sleep</string>
+    <string name="sys_cat_bluetooth">Bluetooth</string>
+    <string name="sys_cat_hotspot">Hotspot</string>
+    <string name="sys_row_active_time">Active %1$s</string>
+    <string name="sys_row_sleep_ratio">%1$s off · %2$d%% deep sleep</string>
+
+    <!-- Accuracy & Permissions -->
+    <string name="accuracy_estimated_banner">Estimated breakdown from standard sensors</string>
+    <string name="accuracy_shizuku_offline_banner">Shizuku is offline — showing built-in estimate</string>
+    <string name="accuracy_precise_badge">System batterystats active</string>
+    <string name="action_improve_accuracy">Setup</string>
+
+    <string name="perm_card_title">Finish tracker setup</string>
+    <string name="perm_usage_title">Usage access</string>
+    <string name="perm_usage_desc">Required for per-app screen time and gap recovery</string>
+    <string name="perm_battery_opt_title">Unrestricted background</string>
+    <string name="perm_battery_opt_desc">Prevents OEM firmware from pausing live tracking</string>
+    <string name="action_grant">Grant</string>
+    <string name="status_granted">Active</string>
+
+    <!-- History Screen -->
+    <string name="history_avg_7d">7-day avg SoT</string>
+    <string name="history_avg_30d">30-day avg SoT</string>
+    <string name="history_empty_title">No completed cycles yet</string>
+    <string name="history_empty_body">Completed sessions are archived automatically when you unplug at full charge.</string>
+    <string name="history_cycle_levels">%1$d%% → %2$d%% · %3$d%% used</string>
+    <string name="history_detail_title">Cycle details</string>
+
+    <!-- Settings & Shizuku/ADB Sheet -->
+    <string name="settings_section_session">Cycle &amp; charging</string>
+    <string name="settings_reset_threshold">Full-charge reset threshold</string>
+    <string name="settings_reset_threshold_desc">Starts a new cycle when unplugged at or above %1$d%% (supports 80%% charge limits)</string>
+    <string name="settings_top_up_title">Short daytime top-ups</string>
+    <string name="settings_top_up_pause">Pause counter and continue same session</string>
+    <string name="settings_top_up_reset">Always start a new cycle on any charge</string>
+
+    <string name="settings_section_display">Display &amp; language</string>
+    <string name="settings_default_percent">Percentage calculation</string>
+    <string name="settings_language">Language</string>
+    <string name="lang_system">System default</string>
+    <string name="lang_ru">Русский</string>
+    <string name="lang_en">English</string>
+
+    <string name="settings_section_precision">Extended system stats</string>
+    <string name="precision_sheet_title">Extended BATTERY_STATS access</string>
+    <string name="precision_sheet_body">Granting system battery stats unlocks exact hardware mAh for cellular modem, Wi-Fi, CPU, and wakelocks. Works via Shizuku in one tap, one-time ADB command, or Root.</string>
+    <string name="precision_shizuku_connect">Grant via Shizuku</string>
+    <string name="precision_shizuku_not_running">Shizuku is not running</string>
+    <string name="precision_shizuku_connected">Shizuku connected</string>
+    <string name="precision_adb_label">One-time ADB command</string>
+    <string name="action_copy_command">Copy command</string>
+    <string name="copied_toast">ADB command copied</string>
+
+    <!-- Foreground Notification & Widget -->
+    <string name="notif_channel_name">Live battery session</string>
+    <string name="notif_discharging_title">SoT %1$s · %2$d%%</string>
+    <string name="notif_discharging_body">Total %1$s · Deep sleep %2$d%%</string>
+    <string name="notif_charging_title">Charging %1$d%% · %2$d mA</string>
+    <string name="notif_charging_body">%1$.1f W · %2$.1f °C · Session paused (%3$s SoT)</string>
+    <string name="widget_description">Adaptive Material You battery &amp; screen-on time tracker (1×1 to 4×3)</string>
+    <string name="widget_label_sot">Screen</string>
+    <string name="widget_label_total">Total</string>
+    <string name="widget_label_rate">Rate</string>
+    <string name="widget_label_charging">Charging</string>
+</resources>

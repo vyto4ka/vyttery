@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Vyttery</string>
+
+    <!-- Navigation & Headers -->
+    <string name="nav_history">История циклов</string>
+    <string name="nav_settings">Настройки</string>
+    <string name="nav_back">Назад</string>
+    <string name="action_reset_session">Сбросить сессию</string>
+    <string name="dialog_reset_title">Сбросить текущую сессию?</string>
+    <string name="dialog_reset_body">Текущая статистика сохранится в историю, а новый отсчёт начнётся с %1$d%%.</string>
+    <string name="action_confirm">Сбросить</string>
+    <string name="action_cancel">Отмена</string>
+
+    <!-- Status Pills (Signature detail) -->
+    <string name="status_discharging">Разряд</string>
+    <string name="status_paused_charging">Зарядка · Пауза</string>
+    <string name="status_partial_cycle">Неполный первый цикл</string>
+    <string name="badge_top_up">Дозарядка +%1$d%%</string>
+    <string name="badge_top_up_short">+%1$d%%</string>
+
+    <!-- Hero & Charging -->
+    <string name="hero_screen_time_label">Экранное время</string>
+    <string name="hero_since_charge">Всего %1$s · с %2$d%%</string>
+    <string name="hero_active_rate">Темп %1$s</string>
+    <string name="hero_deep_sleep">Глубокий сон %1$d%%</string>
+    <string name="charging_title">Идёт зарядка</string>
+    <string name="charging_current_ma">%1$d мА</string>
+    <string name="charging_power_w">%1$.1f Вт</string>
+    <string name="charging_temp_c">%1$.1f °C</string>
+    <string name="charging_gained">+%1$d%% набрано</string>
+    <string name="charging_paused_section_hint">Текущая сессия разряда · На паузе на время кабеля</string>
+
+    <!-- Chart & 2h Slots -->
+    <string name="chart_section_title">График заряда</string>
+    <string name="chart_slot_selected">Окно %1$s · %2$s экран</string>
+    <string name="chart_clear_slot">Весь цикл</string>
+    <string name="chart_top_up_legend">Дозарядка</string>
+    <string name="chart_hint_tap_slot">Нажмите на 2-часовой столбец для фильтрации списков ниже</string>
+
+    <!-- Tabs & Modes -->
+    <string name="tab_apps">Приложения</string>
+    <string name="tab_system">Система</string>
+    <string name="mode_real_percent" formatted="false">Реальный %</string>
+    <string name="mode_share_100" formatted="false">Доля 100%</string>
+    <string name="filter_system_apps">Системные</string>
+
+    <!-- App & System Rows -->
+    <string name="app_row_screen_and_bg">Экран %1$s · Фон %2$s</string>
+    <string name="app_row_screen_only">Экран %1$s</string>
+    <string name="app_row_bg_only">Фон %1$s</string>
+    <string name="apps_empty_title">Заметного расхода пока нет</string>
+    <string name="apps_empty_body">Приложения появятся по мере накопления экранного или фонового времени.</string>
+
+    <string name="sys_cat_screen">Экран</string>
+    <string name="sys_cat_mobile">Мобильная сеть</string>
+    <string name="sys_cat_wifi">Wi-Fi</string>
+    <string name="sys_cat_cpu_os">Процессор и ОС</string>
+    <string name="sys_cat_idle_sleep">Покой и глубокий сон</string>
+    <string name="sys_cat_bluetooth">Bluetooth</string>
+    <string name="sys_cat_hotspot">Точка доступа</string>
+    <string name="sys_row_active_time">Активно %1$s</string>
+    <string name="sys_row_sleep_ratio">Вне экрана %1$s · сон %2$d%%</string>
+
+    <!-- Accuracy & Permissions -->
+    <string name="accuracy_estimated_banner">Примерная оценка по базовым датчикам</string>
+    <string name="accuracy_shizuku_offline_banner">Shizuku отключён — показана расчётная оценка</string>
+    <string name="accuracy_precise_badge">Точные данные batterystats</string>
+    <string name="action_improve_accuracy">Настроить</string>
+
+    <string name="perm_card_title">Настройка точного подсчёта</string>
+    <string name="perm_usage_title">Доступ к истории использования</string>
+    <string name="perm_usage_desc">Нужен для подсчёта экранного времени приложений и сверки пауз</string>
+    <string name="perm_battery_opt_title">Работа в фоне без ограничений</string>
+    <string name="perm_battery_opt_desc">Защищает счётчик и виджет от выгрузки прошивкой</string>
+    <string name="action_grant">Выдать</string>
+    <string name="status_granted">Активно</string>
+
+    <!-- History Screen -->
+    <string name="history_avg_7d">Средний SoT (7 дн.)</string>
+    <string name="history_avg_30d">Средний SoT (30 дн.)</string>
+    <string name="history_empty_title">Завершённых циклов пока нет</string>
+    <string name="history_empty_body">Прошлые сессии сохраняются сюда автоматически при снятии с полной зарядки.</string>
+    <string name="history_cycle_levels">%1$d%% → %2$d%% · расход %3$d%%</string>
+    <string name="history_detail_title">Детали цикла</string>
+
+    <!-- Settings & Shizuku/ADB Sheet -->
+    <string name="settings_section_session">Цикл и зарядка</string>
+    <string name="settings_reset_threshold">Порог сброса «от сотки»</string>
+    <string name="settings_reset_threshold_desc">Начинать новый цикл при отключении кабеля на %1$d%% и выше (удобно при лимите заряда 80%%)</string>
+    <string name="settings_top_up_title">Короткая дозарядка днём</string>
+    <string name="settings_top_up_pause">Ставить на паузу и продолжать ту же сессию</string>
+    <string name="settings_top_up_reset">Сбрасывать сессию при любой зарядке</string>
+
+    <string name="settings_section_display">Отображение и язык</string>
+    <string name="settings_default_percent">Расчёт процентов расхода</string>
+    <string name="settings_language">Язык интерфейса</string>
+    <string name="lang_system">Системный</string>
+    <string name="lang_ru">Русский</string>
+    <string name="lang_en">English</string>
+
+    <string name="settings_section_precision">Расширенная статистика системы</string>
+    <string name="precision_sheet_title">Доступ к системному BATTERY_STATS</string>
+    <string name="precision_sheet_body">Открывает точные системные мАч для модема, Wi-Fi, процессора и фоновых блокировок. Работает через Shizuku в один тап, разовую команду ADB или Root.</string>
+    <string name="precision_shizuku_connect">Подключить через Shizuku</string>
+    <string name="precision_shizuku_not_running">Сервис Shizuku не запущен</string>
+    <string name="precision_shizuku_connected">Shizuku подключён</string>
+    <string name="precision_adb_label">Разовая команда для ADB</string>
+    <string name="action_copy_command">Скопировать команду</string>
+    <string name="copied_toast">Команда ADB скопирована</string>
+
+    <!-- Foreground Notification & Widget -->
+    <string name="notif_channel_name">Отслеживание сессии батареи</string>
+    <string name="notif_discharging_title">Экран %1$s · %2$d%%</string>
+    <string name="notif_discharging_body">Всего %1$s · Глубокий сон %2$d%%</string>
+    <string name="notif_charging_title">Зарядка %1$d%% · %2$d мА</string>
+    <string name="notif_charging_body">%1$.1f Вт · %2$.1f °C · Пауза (%3$s экран)</string>
+    <string name="widget_description">Адаптивный Material You виджет автономности и экранного времени (от 1×1 до 4×3)</string>
+    <string name="widget_label_sot">Экран</string>
+    <string name="widget_label_total">Всего</string>
+    <string name="widget_label_rate">Темп</string>
+    <string name="widget_label_charging">Зарядка</string>
+</resources>
