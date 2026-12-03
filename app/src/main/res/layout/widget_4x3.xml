@@ -51,10 +51,12 @@
                     android:fontFamily="sans-serif-medium"
                     android:fontFeatureSettings="tnum"
                     android:includeFontPadding="false"
+                    android:maxLines="1"
                     android:paddingStart="6dp"
                     android:paddingTop="2dp"
                     android:paddingEnd="6dp"
                     android:paddingBottom="2dp"
+                    android:singleLine="true"
                     android:textColor="@color/widget_pill_text"
                     android:textSize="10sp"
                     android:visibility="gone" />

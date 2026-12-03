@@ -9,6 +9,7 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import androidx.core.graphics.ColorUtils
+import uwu.vyto4ka.vyttery.domain.engine.DischargeCurveGeometry
 import uwu.vyto4ka.vyttery.domain.model.BatteryPoint
 import uwu.vyto4ka.vyttery.domain.model.ChargeSegment
 import kotlin.math.max
@@ -146,26 +147,30 @@ object WidgetChartRenderer {
             )
         }
 
-        val coords = effectivePoints.map { pt -> xFor(pt.epochMs) to yFor(pt.level) }
+        val smoothCurve = DischargeCurveGeometry.buildSmoothPath(
+            points = effectivePoints,
+            xFor = ::xFor,
+            yFor = ::yFor,
+            minY = padTop,
+            maxY = padTop + plotH,
+            simplifyTolerancePx = max(1.6f, plotH * 0.016f)
+        )
 
         // Smooth curve path + subtle vertical tonal area fill
         val linePath = Path()
         val fillPath = Path()
-        val first = coords.first()
-        linePath.moveTo(first.first, first.second)
-        fillPath.moveTo(first.first, padTop + plotH)
-        fillPath.lineTo(first.first, first.second)
+        val first = smoothCurve.start
+        linePath.moveTo(first.x, first.y)
+        fillPath.moveTo(first.x, padTop + plotH)
+        fillPath.lineTo(first.x, first.y)
 
-        for (i in 1 until coords.size) {
-            val prev = coords[i - 1]
-            val curr = coords[i]
-            val midX = (prev.first + curr.first) * 0.5f
-            linePath.cubicTo(midX, prev.second, midX, curr.second, curr.first, curr.second)
-            fillPath.cubicTo(midX, prev.second, midX, curr.second, curr.first, curr.second)
+        for (seg in smoothCurve.segments) {
+            linePath.cubicTo(seg.c1x, seg.c1y, seg.c2x, seg.c2y, seg.endX, seg.endY)
+            fillPath.cubicTo(seg.c1x, seg.c1y, seg.c2x, seg.c2y, seg.endX, seg.endY)
         }
 
-        val last = coords.last()
-        fillPath.lineTo(last.first, padTop + plotH)
+        val last = smoothCurve.end
+        fillPath.lineTo(last.x, padTop + plotH)
         fillPath.close()
 
         val areaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -218,7 +223,7 @@ object WidgetChartRenderer {
             style = Paint.Style.FILL
             color = accentColor
         }
-        canvas.drawCircle(last.first.coerceIn(padX + dotRadius, w - padX - dotRadius), last.second, dotRadius, dotPaint)
+        canvas.drawCircle(last.x.coerceIn(padX + dotRadius, w - padX - dotRadius), last.y, dotRadius, dotPaint)
 
         return bitmap
     }

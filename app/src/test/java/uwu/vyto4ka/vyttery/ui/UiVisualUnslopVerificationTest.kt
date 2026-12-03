@@ -383,6 +383,7 @@ class UiVisualUnslopVerificationTest {
         val specs = listOf(
             Triple("1x1", SizeF(82f, 82f), null),
             Triple("1x2", SizeF(86f, 180f), null),
+            Triple("2x1_narrow", SizeF(146f, 76f), null),
             Triple("2x1", SizeF(186f, 88f), null),
             Triple("4x1", SizeF(360f, 88f), null),
             Triple("2x2", SizeF(186f, 186f), null),
@@ -396,7 +397,7 @@ class UiVisualUnslopVerificationTest {
         )
 
         val sheetW = dp(400f)
-        val sheetH = dp(1480f)
+        val sheetH = dp(1620f)
         val sheetBmp = Bitmap.createBitmap(sheetW, sheetH, Bitmap.Config.ARGB_8888)
         val sheetCanvas = Canvas(sheetBmp)
         sheetCanvas.drawColor(0xFF141D29.toInt())
@@ -426,6 +427,14 @@ class UiVisualUnslopVerificationTest {
                 View.MeasureSpec.makeMeasureSpec(hPx, View.MeasureSpec.EXACTLY)
             )
             view.layout(0, 0, wPx, hPx)
+
+            val topUpBadge = view.findViewById<android.widget.TextView>(uwu.vyto4ka.vyttery.R.id.widget_topup_badge)
+            if (topUpBadge != null && topUpBadge.visibility == View.VISIBLE) {
+                assertTrue(
+                    "Top-up badge wrapped onto multiple lines on $tag (lineCount=${topUpBadge.lineCount})",
+                    topUpBadge.lineCount <= 1
+                )
+            }
 
             sheetCanvas.drawText(tag, dp(20f).toFloat(), cursorY.toFloat(), labelPaint)
             cursorY += dp(6f)

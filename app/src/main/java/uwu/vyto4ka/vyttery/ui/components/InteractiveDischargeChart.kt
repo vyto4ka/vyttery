@@ -43,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import uwu.vyto4ka.vyttery.R
+import uwu.vyto4ka.vyttery.domain.engine.DischargeCurveGeometry
 import uwu.vyto4ka.vyttery.domain.engine.SlotAndDrainCalculator
 import uwu.vyto4ka.vyttery.domain.model.BatteryPoint
 import uwu.vyto4ka.vyttery.domain.model.ChargeSegment
@@ -278,24 +279,28 @@ fun InteractiveDischargeChartCard(
                         )
                     }
 
-                    val coords = effectivePts.map { pt -> xFor(pt.epochMs) to yFor(pt.level) }
+                    val smoothCurve = DischargeCurveGeometry.buildSmoothPath(
+                        points = effectivePts,
+                        xFor = ::xFor,
+                        yFor = ::yFor,
+                        minY = padTop,
+                        maxY = padTop + plotH,
+                        simplifyTolerancePx = max(2.dp.toPx(), plotH * 0.015f)
+                    )
                     val linePath = Path()
                     val fillPath = Path()
-                    val first = coords.first()
-                    linePath.moveTo(first.first, first.second)
-                    fillPath.moveTo(first.first, padTop + plotH)
-                    fillPath.lineTo(first.first, first.second)
+                    val first = smoothCurve.start
+                    linePath.moveTo(first.x, first.y)
+                    fillPath.moveTo(first.x, padTop + plotH)
+                    fillPath.lineTo(first.x, first.y)
 
-                    for (i in 1 until coords.size) {
-                        val prev = coords[i - 1]
-                        val curr = coords[i]
-                        val midX = (prev.first + curr.first) * 0.5f
-                        linePath.cubicTo(midX, prev.second, midX, curr.second, curr.first, curr.second)
-                        fillPath.cubicTo(midX, prev.second, midX, curr.second, curr.first, curr.second)
+                    for (seg in smoothCurve.segments) {
+                        linePath.cubicTo(seg.c1x, seg.c1y, seg.c2x, seg.c2y, seg.endX, seg.endY)
+                        fillPath.cubicTo(seg.c1x, seg.c1y, seg.c2x, seg.c2y, seg.endX, seg.endY)
                     }
 
-                    val last = coords.last()
-                    fillPath.lineTo(last.first, padTop + plotH)
+                    val last = smoothCurve.end
+                    fillPath.lineTo(last.x, padTop + plotH)
                     fillPath.close()
 
                     drawPath(
@@ -347,11 +352,11 @@ fun InteractiveDischargeChartCard(
 
                     // 6) Current endpoint marker
                     val dotR = 4.dp.toPx()
-                    val clampedEndX = last.first.coerceIn(dotR, w - dotR)
+                    val clampedEndX = last.x.coerceIn(dotR, w - dotR)
                     drawCircle(
                         color = accentColor,
                         radius = dotR,
-                        center = Offset(clampedEndX, last.second)
+                        center = Offset(clampedEndX, last.y)
                     )
                 }
             }
